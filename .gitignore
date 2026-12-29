@@ -1,0 +1,10 @@
+.DS_Store
+Thumbs.db
+.local/
+*.log
+*.zip
+*.7z
+*.exe
+*.dll
+bookmarks.json*
+.mpv-update-*
