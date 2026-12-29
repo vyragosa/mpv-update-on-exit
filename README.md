@@ -1,11 +1,21 @@
 # mpv Update on Exit
 
 Keep [shinchiro's Windows x64 builds of mpv](https://github.com/shinchiro/mpv-winbuild-cmake/releases)
-and FFmpeg up to date. When mpv closes, the plugin checks whether an update
-check is due. The default interval is one week. The plugin makes no network
-requests during playback.
+and FFmpeg up to date. By default, the plugin checks for updates once a week
+when you close mpv. It makes no network requests during playback.
 
 **[Download ZIP](https://github.com/vyragosa/mpv-update-on-exit/releases/latest/download/mpv-update-on-exit.zip)** · [Settings](windows/settings.xml) · [Update script](windows/update-mpv.ps1)
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/menu.jpg">
+    <img src="docs/update.gif" width="800" alt="The More menu queues an update check for the next time mpv closes. F10 cancels this extra check.">
+  </picture>
+</p>
+
+In the [Windows profile](https://github.com/vyragosa/mpv-config), the **More**
+menu lets you request an extra check on exit. The demo uses the
+[optional F10 shortcut](#settings) to cancel it. [View the menu screenshot](docs/menu.jpg)
 
 ## Install
 
@@ -57,9 +67,16 @@ To request an extra check when mpv exits, add this binding to `input.conf`.
 F10 script-binding player_update/check
 ```
 
-Press **F10** again before closing mpv to cancel the extra check. The regular
-schedule stays in effect. When running `update-mpv.ps1` manually from a portable
-player folder, pass `-ToolsDir '.\portable_config\tools'`. The default FFmpeg
+Press **F10** to queue a check. A message near the top of the window confirms
+the request. Press **F10** again before closing mpv to cancel it. The regular
+schedule stays in effect.
+
+<p align="center">
+  <img src="docs/queued.jpg" width="800" alt="mpv confirms in the top left that it will check for updates on exit. Playback controls remain available.">
+</p>
+
+When running `update-mpv.ps1` manually from a portable player folder,
+pass `-ToolsDir '.\portable_config\tools'`. The default FFmpeg
 location is `%APPDATA%\mpv\tools`.
 
 ## What changes
