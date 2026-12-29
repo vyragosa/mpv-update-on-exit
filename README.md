@@ -13,9 +13,7 @@ when you close mpv. It makes no network requests during playback.
   </picture>
 </p>
 
-In the [Windows profile](https://github.com/vyragosa/mpv-config), the **More**
-menu lets you request an extra check on exit. The demo uses the
-[optional F10 shortcut](#settings) to cancel it. [View the menu screenshot](docs/menu.jpg)
+Request a check from **More** in the [Windows profile](https://github.com/vyragosa/mpv-config). Cancel with the [optional F10 shortcut](#settings). [Menu screenshot](docs/menu.jpg)
 
 ## Install
 
