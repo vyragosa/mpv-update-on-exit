@@ -1,78 +1,80 @@
 # mpv Update on Exit
 
-Обновление [сборок shinchiro](https://github.com/shinchiro/mpv-winbuild-cmake/releases)
-для **Windows x64**. После просмотра mpv проверяет срок обновления при
-выходе. По умолчанию раз в неделю проверяются mpv и FFmpeg. Во время
-просмотра нет сетевых запросов от этого плагина.
+Keep [shinchiro's Windows x64 builds of mpv](https://github.com/shinchiro/mpv-winbuild-cmake/releases)
+and FFmpeg up to date. When mpv closes, the plugin checks whether an update
+check is due. The default interval is one week. The plugin makes no network
+requests during playback.
 
-**[Скачать ZIP](https://github.com/vyragosa/mpv-update-on-exit/releases/latest/download/mpv-update-on-exit.zip)** · [Настройки](windows/settings.xml) · [Сценарий обновления](windows/update-mpv.ps1)
+**[Download ZIP](https://github.com/vyragosa/mpv-update-on-exit/releases/latest/download/mpv-update-on-exit.zip)** · [Settings](windows/settings.xml) · [Update script](windows/update-mpv.ps1)
 
-## Установка
+## Install
 
-Используйте отдельную папку со сборкой mpv x86_64, в которую у вас есть
-право записи. Нужны Windows PowerShell, системные `curl.exe` и `tar.exe`
-с поддержкой 7z. Для установки через менеджер пакетов оставьте обновление
-менеджеру. В [готовом профиле](https://github.com/vyragosa/mpv-config)
-этот плагин уже есть при установке с `-PlayerDir`.
+Use a standalone x86_64 build of mpv in a folder you can write to. You need
+Windows PowerShell, the system `curl.exe` and a `tar.exe` that can extract 7z
+archives. For a package-managed installation, let the package manager handle
+updates. The [mpv profile for Windows](https://github.com/vyragosa/mpv-config)
+already installs this plugin when you specify `-PlayerDir`.
 
-1. Закройте плеер. Распакуйте архив в отдельную папку, изучите
-   [установщик](install.ps1) и откройте PowerShell в этой папке.
-2. Подставьте путь к папке с `mpv.exe`. Сначала посмотрите план,
-   затем выполните установку.
+1. Close mpv and extract the ZIP into a separate folder. Review
+   [install.ps1](install.ps1) and open PowerShell in that folder.
+2. Replace `D:\mpv` with the folder containing `mpv.exe`. Preview the changes
+   with the first command, then install with the second.
 
    ```powershell
    powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\install.ps1 -PlayerDir 'D:\mpv' -WhatIf
    powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\install.ps1 -PlayerDir 'D:\mpv'
    ```
 
-3. Если уже есть другой `updater.bat` или изменённый скрипт, сравните
-   файлы. Для замены с резервной копией добавьте `-Replace`.
-   Существующий `settings.xml` сохраняется.
-4. Запустите проверку без замены файлов из папки плеера.
+3. If you already have a different `updater.bat` or a modified script, compare
+   the files. Add `-Replace` to back up and replace conflicting files. The
+   installer preserves your existing `settings.xml`.
+4. Open PowerShell in the **player folder** and check for updates without
+   replacing any files.
 
    ```powershell
    powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\update-mpv.ps1 -CheckOnly
    ```
 
-[Lua-скрипт](scripts/player-update.lua) устанавливается в `scripts` внутри
-существующей `portable_config` или в `%APPDATA%\mpv\scripts`. Остальные три
-файла из `windows` устанавливаются рядом с `mpv.exe`. В режиме `--config-dir`
-путь `~~exe_dir/` может быть пустым, тогда автоматическая проверка пропускается.
-Для ручного запуска используйте `updater.bat` в папке плеера.
+The installer puts [player-update.lua](scripts/player-update.lua) in
+`portable_config\scripts` if a portable configuration exists, or in
+`%APPDATA%\mpv\scripts` otherwise. It copies the three files in `windows`
+next to `mpv.exe`. When using `--config-dir`, mpv may leave `~~exe_dir/`
+empty. In that case the plugin skips the automatic check. Run `updater.bat`
+from the player folder to check manually.
 
-## Настройки и запуск
+## Settings
 
-| Параметр в `settings.xml` | По умолчанию | Назначение |
+| Key in `settings.xml` | Default | Effect |
 |---|---|---|
-| `channel` | `weekly` | Интервал между проверками. `daily` означает раз в день |
-| `arch` | `x86_64` | Поддерживаемая архитектура |
-| `getffmpeg` | `true` | Обновлять `tools\ffmpeg.exe` в профиле mpv. `false` отключает |
-| `autodelete` | `true` | Удалять скачанные архивы. `false` оставляет копии рядом с mpv |
+| `channel` | `weekly` | Check every seven days. Use `daily` for daily checks. |
+| `arch` | `x86_64` | Supported build architecture. |
+| `getffmpeg` | `true` | Update `tools\ffmpeg.exe` in the mpv profile. Set to `false` to skip FFmpeg. |
+| `autodelete` | `true` | Delete downloaded archives. Set to `false` to keep them next to mpv. |
 
-Для внеплановой проверки можно добавить строку в `input.conf`.
+To request an extra check when mpv exits, add this binding to `input.conf`.
 
 ```text
 F10 script-binding player_update/check
 ```
 
-Повторное нажатие до закрытия плеера отменяет внеплановый запрос.
-Проверка по расписанию сохраняется. При ручном запуске из переносной
-установки укажите `-ToolsDir '.\portable_config\tools'` для `update-mpv.ps1`,
-иначе для FFmpeg используется `%APPDATA%\mpv\tools`.
+Press **F10** again before closing mpv to cancel the extra check. The regular
+schedule stays in effect. When running `update-mpv.ps1` manually from a portable
+player folder, pass `-ToolsDir '.\portable_config\tools'`. The default FFmpeg
+location is `%APPDATA%\mpv\tools`.
 
-## Что изменяется
+## What changes
 
-Версия определяется по дате файла в UTC и тегу последнего релиза. Перед
-распаковкой сценарий сравнивает SHA-256 архива с опубликованной суммой.
-Заменяются только файлы сборки, её документация и выбранный FFmpeg.
-Если плеер или инструменты заняты, установка откладывается. При ошибке
-копирования сценарий пытается восстановить прежние файлы.
+The updater compares each file's UTC build date with the latest release tag.
+It checks the archive's SHA-256 against the published checksum before extraction.
+It replaces only the build files, their documentation and the optional FFmpeg
+binary. If the player or tools are in use, the update waits for a later check.
+If copying fails, the updater attempts to restore the previous files.
 
-Срок следующей проверки и результат последней находятся в `.mpv-update-status`
-рядом с плеером. После ошибки обновления повтор планируется через день.
+See `.mpv-update-status` next to the player for the last result and the next
+scheduled check. Failed updates are retried after one day.
 
-Для отключения удалите `scripts\player-update.lua` и привязку F10, если
-добавляли её. Если при установке заменяли прежний обновлятор, верните его
-из резервной копии. Удаление скрипта не откатывает установленную версию mpv.
+To disable the plugin, remove `scripts\player-update.lua` and any F10 binding
+you added. If you replaced another updater, restore it from its backup.
+Removing the plugin leaves the installed version of mpv in place.
 
 [MIT](LICENSE) · vyragosa
